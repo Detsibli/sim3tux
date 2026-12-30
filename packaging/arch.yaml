@@ -1,0 +1,14 @@
+archlinux:
+  packager: detsibli <detsibli@users.noreply.github.com>
+depends:
+  - python>=3.12
+  - python-gobject
+  - gtk4
+  - libadwaita>=1.5
+  - hicolor-icon-theme
+  - udisks2
+  - util-linux
+  - polkit
+  - 7zip
+suggests:
+  - "ffmpeg: bigger mouse pointer with the Tiny UI Fix"

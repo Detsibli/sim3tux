@@ -1,0 +1,14 @@
+rpm:
+  summary: Install The Sims 3 from your own disc images
+depends:
+  - python3 >= 3.12
+  - python3-gobject
+  - typelib-1_0-Gtk-4_0
+  - typelib-1_0-Adw-1 >= 1.5
+  - hicolor-icon-theme
+  - udisks2
+  - util-linux
+  - /usr/bin/pkexec
+  - 7zip
+recommends:
+  - /usr/bin/ffmpeg

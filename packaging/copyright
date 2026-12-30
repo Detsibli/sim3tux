@@ -1,0 +1,35 @@
+sim3tux: installs The Sims 3 on Linux from your own discs
+Copyright (C) 2026 detsibli <https://github.com/detsibli>
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+
+Additional term under section 7(b) of the License: modified versions must keep
+the credit to detsibli, with the link above, in the program's About page or
+other legal notices.
+
+The full licence is in the LICENSE file next to this one.
+
+----
+
+The icon has its own licence:
+
+Application icon
+  /usr/share/icons/hicolor/*/apps/io.github.detsibli.sim3tux.png
+
+  "Sims 4 Flat-Modern-Minimalistic Icon" (c) 2018 SmnMhmdy
+  https://www.deviantart.com/smnmhmdy/art/Sims-4-Flat-Modern-Minimalistic-Icon-756268888
+  Licence: Creative Commons Attribution-ShareAlike 3.0
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Changes: resized, and the area around the circle made transparent.
+
+This is a free and open source fan project. It is not made or endorsed by Electronic Arts.

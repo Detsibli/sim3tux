@@ -1,0 +1,31 @@
+# Shared by the Fedora, openSUSE and Arch packages. build.sh adds the part for each one.
+# See https://nfpm.goreleaser.com/docs/configuration/
+name: sim3tux
+arch: all
+version: ${VERSION}
+release: "1"
+section: games
+maintainer: detsibli <detsibli@users.noreply.github.com>
+homepage: https://github.com/detsibli/sim3tux
+license: GPL-3.0-or-later AND CC-BY-SA-3.0
+description: |
+  Install The Sims 3 from your own disc images
+  Step-by-step installer and uninstaller for The Sims 3 and its packs, using
+  Proton. Also sets up mods, graphics and launchers. Teaches penguins Simlish.
+contents:
+  - src: build/root/usr/bin/sim3tux
+    dst: /usr/bin/sim3tux
+  - src: build/root/usr/share/applications/io.github.detsibli.sim3tux.desktop
+    dst: /usr/share/applications/io.github.detsibli.sim3tux.desktop
+  - src: build/root/usr/share/metainfo/io.github.detsibli.sim3tux.metainfo.xml
+    dst: /usr/share/metainfo/io.github.detsibli.sim3tux.metainfo.xml
+  - src: build/root/usr/share/doc/sim3tux/
+    dst: /usr/share/doc/sim3tux
+  - src: build/root/usr/share/icons/hicolor/48x48/apps/io.github.detsibli.sim3tux.png
+    dst: /usr/share/icons/hicolor/48x48/apps/io.github.detsibli.sim3tux.png
+  - src: build/root/usr/share/icons/hicolor/64x64/apps/io.github.detsibli.sim3tux.png
+    dst: /usr/share/icons/hicolor/64x64/apps/io.github.detsibli.sim3tux.png
+  - src: build/root/usr/share/icons/hicolor/128x128/apps/io.github.detsibli.sim3tux.png
+    dst: /usr/share/icons/hicolor/128x128/apps/io.github.detsibli.sim3tux.png
+  - src: build/root/usr/share/icons/hicolor/256x256/apps/io.github.detsibli.sim3tux.png
+    dst: /usr/share/icons/hicolor/256x256/apps/io.github.detsibli.sim3tux.png

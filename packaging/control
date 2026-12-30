@@ -1,0 +1,15 @@
+Package: sim3tux
+Version: @VERSION@
+Architecture: all
+Maintainer: detsibli <detsibli@users.noreply.github.com>
+Homepage: https://github.com/detsibli/sim3tux
+Depends: python3 (>= 3.12), python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.5), udisks2, util-linux, pkexec, 7zip | p7zip-full
+Recommends: ffmpeg
+Conflicts: sims3-installer
+Replaces: sims3-installer
+Provides: sims3-installer
+Section: games
+Priority: optional
+Description: Install The Sims 3 from your own disc images
+ Step-by-step installer and uninstaller for The Sims 3 and its packs, using
+ Proton. Also sets up mods, graphics and launchers. Teaches penguins Simlish.

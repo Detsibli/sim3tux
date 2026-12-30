@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.detsibli.sim3tux</id>
+  <name>sim3tux</name>
+  <summary>Install The Sims 3 from your own disc images</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later AND CC-BY-SA-3.0</project_license>
+  <developer id="io.github.detsibli">
+    <name>detsibli</name>
+  </developer>
+  <description>
+    <p>Teaching a penguin to speak Simlish.</p>
+    <p>sim3tux installs The Sims 3 and its packs on Linux from your own disc images, one step at a time, and runs them with Proton. It can also set up mods, graphics and launchers, and remove everything again.</p>
+    <p>This is a fan project. It is not made or endorsed by Electronic Arts. You need your own copy of the game.</p>
+  </description>
+  <launchable type="desktop-id">io.github.detsibli.sim3tux.desktop</launchable>
+  <url type="homepage">https://github.com/detsibli/sim3tux</url>
+  <url type="bugtracker">https://github.com/detsibli/sim3tux/issues</url>
+  <url type="vcs-browser">https://github.com/detsibli/sim3tux</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The first page</caption>
+      <image>https://raw.githubusercontent.com/detsibli/sim3tux/main/data/screenshots/welcome.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Choosing discs</caption>
+      <image>https://raw.githubusercontent.com/detsibli/sim3tux/main/data/screenshots/discs.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Recommended mods</caption>
+      <image>https://raw.githubusercontent.com/detsibli/sim3tux/main/data/screenshots/mods.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.15.0" date="2026-12-30"/>
+  </releases>
+</component>

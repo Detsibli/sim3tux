@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=sim3tux
+GenericName=The Sims 3 Installer
+Comment=Install The Sims 3 from your own disc images
+Exec=sim3tux
+Icon=io.github.detsibli.sim3tux
+Categories=Game;
+Keywords=Sims;Sims 3;Proton;ISO;penguin;
