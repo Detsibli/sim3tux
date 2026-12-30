@@ -127,7 +127,7 @@ apt-get install -y {' '.join(DRIVERS)}
 """
 
 
-VERSION = "1.15.0"
+VERSION = "1.0.0"
 LOG = Path(GLib.get_user_state_dir()) / NAME / "app.log"
 GAME_LOG = LOG.with_name("game.log")  # what the last game start printed
 log = logging.getLogger("sims3")

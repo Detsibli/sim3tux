@@ -104,8 +104,8 @@ GitHub Actions builds all the packages on every push and installs each one on it
 To publish a release, change `VERSION` in `sim3tux.py`, then push a matching tag:
 
 ```
-git tag v1.15.0
-git push origin v1.15.0
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
 ## Credits
