@@ -51,7 +51,7 @@ from pathlib import Path
 
 GUI_HELP = """This app needs Python GTK 4 (4.10+) and libadwaita (1.5+). Install them with:
   Ubuntu/Debian: sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1
-  Fedora:        sudo dnf install python3-gobject gtk4 libadwaita
+  Fedora:        sudo dnf install python3-gobject gobject-introspection gtk4 libadwaita
   Arch:          sudo pacman -S python-gobject gtk4 libadwaita
   openSUSE:      sudo zypper install python3-gobject typelib-1_0-Gtk-4_0 typelib-1_0-Adw-1"""
 
@@ -61,8 +61,8 @@ try:
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
     from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
-except (ImportError, ValueError):
-    raise SystemExit(GUI_HELP)
+except (ImportError, ValueError) as e:
+    raise SystemExit(f"{GUI_HELP}\n\nThe error was: {e}")
 
 PATCH_URL = ("https://akamai.cdn.ea.com/eadownloads/u/f/sims/sims3/"
              "patches/TS3_1.67.2.0240xx_update.exe")
@@ -347,7 +347,7 @@ COMMANDS = {
     "zypper": {
         "proton": "sudo zypper install Mesa-dri-32bit libvulkan1-32bit\n"
                   "# plus the 32-bit Vulkan driver for your graphics card",
-        "tools": "sudo zypper install udisks2 util-linux",
+        "tools": "sudo zypper install udisks2 util-linux-systemd",
         "7zip": "sudo zypper install 7zip",
     },
 }

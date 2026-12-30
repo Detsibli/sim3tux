@@ -8,6 +8,8 @@ depends:
   - hicolor-icon-theme
   - udisks2
   - util-linux
+  # In util-linux-systemd
+  - /usr/bin/findmnt
   - /usr/bin/pkexec
   - 7zip
 recommends:

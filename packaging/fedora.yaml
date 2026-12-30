@@ -3,6 +3,8 @@ rpm:
 depends:
   - python3 >= 3.12
   - python3-gobject
+  # Has the cairo, freetype2 and xlib typelibs that GTK loads. python3-gobject no longer pulls it in.
+  - gobject-introspection
   - gtk4
   - libadwaita >= 1.5
   - hicolor-icon-theme
