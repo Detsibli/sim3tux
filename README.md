@@ -90,7 +90,7 @@ others it shows you the command.
 - You need your own copy of the game. sim3tux does not include or download it.
 - EA's download edition runs SecuROM activation every time it starts, before any mods load.
   sim3tux does not bypass it. The app tells you if your copy is that edition.
-- Something went wrong? **Copy the log** on the first page puts the details on your clipboard.
+- Something went wrong? **Copy the Log** in the menu (☰) puts the details on your clipboard.
 
 ## Build it yourself
 
@@ -98,14 +98,6 @@ others it shows you the command.
 python3 sim3tux.py     # run it from this folder
 sh build.sh            # build the .deb into dist/
 sh build.sh all        # build every package; needs nfpm
-```
-
-GitHub Actions builds all the packages on every push and installs each one on its distro.
-To publish a release, change `VERSION` in `sim3tux.py`, then push a matching tag:
-
-```
-git tag v1.0.0
-git push origin v1.0.0
 ```
 
 ## Credits

@@ -588,6 +588,12 @@ def game_version(prefix):
     return None
 
 
+def patched(prefix):
+    """True if the game is already at 1.67 or newer, so the Super Patch has nothing to do."""
+    found = re.match(r"1\.(\d+)", game_version(prefix) or "")
+    return bool(found) and int(found[1]) >= 67
+
+
 def patch_problem(path):
     """Why a chosen file can't be the Super Patch, or None if it looks usable."""
     try:
@@ -782,6 +788,38 @@ def shortcut_current(prefix, settings):
             prefix, settings, game)
     except OSError:
         return False
+
+
+def start_game(prefix):
+    """Start the installed game and return the process to follow."""
+    settings = read_settings(prefix)
+    if not shortcut_current(prefix, settings) and not make_shortcut(prefix, settings):
+        raise Stop("The game was not found in this folder.")
+    log.info("PLAY %s", prefix)
+    # In its own session, so the game stays open when this app is closed.
+    return subprocess.Popen([str(prefix / "play.sh")], start_new_session=True,
+                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL)
+
+
+def game_running(prefix):
+    game = find_game(prefix)
+    for pid in prefix_processes(prefix) if game else []:
+        try:
+            if game.name.lower() in Path(f"/proc/{pid}/cmdline").read_text(
+                    errors="replace").lower():
+                return True
+        except OSError:
+            pass  # it has just closed
+    return False
+
+
+def count_packs(codes):
+    """For example "Base game + 11 expansions and 9 stuff packs installed"."""
+    counts = [(sum(c.startswith("EP") for c in codes), "expansion"),
+              (sum(c.startswith("SP") for c in codes), "stuff pack")]
+    parts = [f"{n} {word}{'' if n == 1 else 's'}" for n, word in counts if n]
+    return "Base game" + (f" + {' and '.join(parts)}" if parts else "") + " installed"
 
 
 def saves_folder(prefix):
@@ -1676,7 +1714,7 @@ def make_tiny(prefix, documents, size, say, cancel=None):
                 finished = True
                 return
         raise Stop("The Tiny UI Fix did not make its file. Nothing in the game was changed. "
-                   "Use Copy the log on the first page to see why.")
+                   "Choose Copy the Log in the menu at the top to see why.")
     finally:
         if not finished:  # put everything back
             package.unlink(missing_ok=True)
@@ -2264,7 +2302,8 @@ def registry_sections(prefix):
 def plain(name):
     """A pack name without the marks that differ between places."""
     name = re.sub(r"\\x[0-9a-f]{4}", "", name).lower()
-    return re.sub(r"[^a-z0-9]", "", name.replace("&", "")).removeprefix("thesims3")
+    name = name.replace("&", "").replace("'s ", " ")  # EA writes "Katy Perry Sweet Treats"
+    return re.sub(r"[^a-z0-9]", "", name).removeprefix("thesims3")
 
 
 def installed_packs(prefix):
@@ -2295,8 +2334,10 @@ def installed_codes(prefix):
     gone = {code for code, _folder in packs} - there
     if find_game(prefix):
         there.add("BASE")
-        if (game_version(prefix) or "").startswith("1.67."):
+        if patched(prefix):
             there.add("PATCH")
+        elif game_version(prefix):
+            gone.add("PATCH")  # an older version, whatever the record says
     else:
         gone |= {"BASE", "PATCH"}
     codes = [c for c in record if c not in gone]
@@ -2420,6 +2461,8 @@ class Window(Adw.ApplicationWindow):
         super().__init__(application=app, title=NAME,
                          default_width=680, default_height=760)
         self.busy = False
+        self.playing = {}  # game folder: the running process
+        self.done = []  # what the chosen folder already has
         self.last_toast = None
         self.installing = False
         self.fresh_choices()
@@ -2438,6 +2481,11 @@ class Window(Adw.ApplicationWindow):
         self.toasts = Adw.ToastOverlay(child=self.nav)
         self.set_content(self.toasts)
         self.connect("close-request", self.on_close)
+        for name, callback in (("open-log", self.open_log), ("copy-log", self.copy_log),
+                               ("about", lambda: about_dialog(self).present(self))):
+            action = Gio.SimpleAction(name=name)
+            action.connect("activate", lambda _a, _p, run=callback: run())
+            self.add_action(action)
         self.show_welcome()
 
     # helpers
@@ -2448,7 +2496,16 @@ class Window(Adw.ApplicationWindow):
             box.append(widget)
         scroll = Gtk.ScrolledWindow(child=Adw.Clamp(child=box), vexpand=True)
         view = Adw.ToolbarView(content=scroll)
-        view.add_top_bar(Adw.HeaderBar())
+        menu = Gio.Menu()
+        logs = Gio.Menu()
+        logs.append("Open the Log", "win.open-log")
+        logs.append("Copy the Log", "win.copy-log")
+        menu.append_section(None, logs)
+        menu.append(f"About {NAME}", "win.about")
+        header = Adw.HeaderBar()
+        header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu,
+                                       primary=True, tooltip_text="Main menu"))
+        view.add_top_bar(header)
         if action:
             button = Gtk.Button(label=action[0], halign=Gtk.Align.CENTER,
                                 margin_top=10, margin_bottom=10)
@@ -2585,31 +2642,75 @@ class Window(Adw.ApplicationWindow):
                      "Faugus or Lutris", "Open", self.show_extras),
             self.row("Uninstall", "Remove the game or a single pack", "Open",
                      self.show_uninstall),
-        ]), self.group("Help", [
-            self.row("Open the log", str(LOG), "Open", self.open_log),
-            self.row("Copy the log", "The last 5,000 lines, to paste into a chat",
-                     "Copy", self.copy_log),
-            self.row("About", f"Version {VERSION}, credits and licences", "Open",
-                     lambda: about_dialog(self).present(self)),
         ]), back=False)
 
     def game_row(self, prefix):
         """An installed game on the first page, with a way straight to its discs."""
         codes = installed_codes(prefix)
-        packs = [NAMES[c] for c in NAMES if c in codes and c != "BASE"]
-        ready_to_play = "PATCH" in codes
-        text = f"With {', '.join(packs)}" if packs else "No packs added yet"
-        if not ready_to_play:
-            text = "The 1.67 update is not installed yet"
-        row = self.row("The Sims 3 is installed" if ready_to_play else
-                       "The Sims 3 is partly installed", f"{text}\n{prefix}",
-                       "Add packs" if ready_to_play else "Continue",
-                       lambda: self.add_packs(prefix))
+        if "PATCH" not in codes:
+            row = self.row("The Sims 3 is partly installed",
+                           f"The 1.67 update is not installed yet\n{prefix}",
+                           "Continue", lambda: self.add_packs(prefix))
+        else:
+            row = self.row("The Sims 3", f"{count_packs(codes)}\n{prefix}",
+                           "Add packs", lambda: self.add_packs(prefix))
+            row.set_tooltip_text("\n".join(NAMES[c] for c in NAMES if c in codes))
+            play = Gtk.Button(valign=Gtk.Align.CENTER)
+            play.add_css_class("suggested-action")
+            play.connect("clicked", lambda _b: self.play(prefix, play))
+            self.show_playing(prefix, play)
+            row.add_suffix(play)
         row.set_subtitle_lines(0)
         tick = Gtk.Image(icon_name="object-select-symbolic")
         tick.add_css_class("success")
         row.add_prefix(tick)
         return row
+
+    def show_playing(self, prefix, button):
+        """Keep a Play button in step with the game for as long as it is on screen."""
+        def update():
+            running = prefix in self.playing
+            button.set_label("Running" if running else "Play")
+            button.set_sensitive(not running)
+            return running and button.get_root() is not None
+
+        if update() or prefix in self.playing:
+            GLib.timeout_add(500, update)
+
+    def play(self, prefix, button):
+        if self.busy or prefix in self.playing:
+            return
+        if not ready():
+            self.alert("umu-launcher is needed", "It runs the game through Proton. The next "
+                       "page can install it.", then=lambda _a: self.show_runner())
+            return
+        if game_running(prefix):
+            self.toast("The Sims 3 is already running")
+            return
+        try:
+            process = start_game(prefix)
+        except (Stop, OSError) as err:
+            self.alert("The game could not be started", str(err))
+            return
+        started = time.time()
+        self.playing[prefix] = process
+        self.show_playing(prefix, button)
+        self.toast("Starting The Sims 3. This can take a minute.")
+
+        def follow():
+            code = process.poll()
+            if code is None:
+                return True
+            del self.playing[prefix]
+            seconds = time.time() - started
+            log.info("PLAY ended with code %s after %.0f seconds", code, seconds)
+            if code and seconds < 30:
+                self.clear_toast()
+                self.alert("The Sims 3 closed right away", f"It ended with code {code}. To see "
+                           "why, choose Copy the Log in the menu at the top.")
+            return False
+
+        GLib.timeout_add(500, follow)
 
     def add_packs(self, prefix):
         """Go straight to the discs of an installed game, keeping its settings."""
@@ -2873,8 +2974,7 @@ class Window(Adw.ApplicationWindow):
         installed = "PATCH" in self.done
         if installed:
             text = (f"Already installed: version {game_version(self.prefix) or '1.67'}\n"
-                    "It runs again by itself after you add packs, "
-                    + (f"from {path.name}." if path else "and is downloaded for that."))
+                    "It won't run again when you add packs.")
         self.patch_row.set_subtitle(text)
         self.patch_row.set_sensitive(not installed)
         self.patch_choose.set_visible(not installed)
@@ -3107,7 +3207,8 @@ class Window(Adw.ApplicationWindow):
         ready_rows = [
             self.row("Location", str(self.prefix)),
             self.row("Proton version", self.version_name()),
-            self.row("Super Patch", str(self.saved_patch() or "Will be downloaded from EA"))]
+            self.row("Super Patch", "Already installed, so it is skipped" if "PATCH" in self.done
+                     else str(self.saved_patch() or "Will be downloaded from EA"))]
         if not self.adding:
             limit = self.settings["fps"]
             ready_rows += [
@@ -3420,12 +3521,10 @@ class Window(Adw.ApplicationWindow):
         queue = [c for c, _ in PACKS if c in self.isos]
         done = installed_codes(prefix)
         sizes = {c: os.path.getsize(self.isos[c]) for c in queue}
-        need_first = "BASE" in queue
-        need_last = any(c != "BASE" for c in queue) or (
-            "PATCH" not in done and not need_first)
+        need_patch = "BASE" in queue or "PATCH" not in done
         patch_weight = 0.7e9
         self.total = (0.3e9 + sum(max(v, 0.3e9) for v in sizes.values())
-                      + patch_weight * (need_first + need_last))
+                      + patch_weight * need_patch)
         self.finished, self.weight = 0, 0
         self.prepare_undo(done)
         self.check_cancel()
@@ -3479,9 +3578,13 @@ class Window(Adw.ApplicationWindow):
             self.isos.pop(code, None)
             write_json(SELECTIONS, self.isos)
             self.end()
-            if code == "BASE":
+            if code == "BASE" and not patched(prefix):
                 patch()
-        if need_last:
+        # Packs leave a 1.67 game at 1.67, and there the Super Patch only stops with an error.
+        if "PATCH" in installed_codes(prefix):
+            mark("PATCH")
+            log.info("PATCH not needed, the game is at %s", game_version(prefix) or "1.67")
+        else:
             patch()
         self.check_cancel()
         if settings["graphics"]:  # last, because the Super Patch resets these files
